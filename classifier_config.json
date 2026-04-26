@@ -1,0 +1,42 @@
+{
+  "version": "1.0",
+  "info_types": {
+    "factual": {
+      "sigma_multiplier": 0.05,
+      "markers": [
+        "nazywam", "jestem", "mam", "moje", "zawsze", "nigdy", "pamiętaj",
+        "zapamiętaj", "mów", "odpowiadaj", "język", "reguła", "zasada",
+        "my name", "i am", "always", "remember", "rule", "language"
+      ],
+      "max_tokens": 20,
+      "description": "Fakty i reguły - minimalne napięcie ODE"
+    },
+    "philosophical": {
+      "sigma_multiplier": 1.2,
+      "markers": [
+        "świadomość", "istnienie", "sens", "byt", "qualia", "natura",
+        "consciousness", "existence", "meaning", "being"
+      ],
+      "description": "Pytania o sens - wysokie napięcie poznawcze"
+    },
+    "dialectical": {
+      "sigma_multiplier_cog": 1.4,
+      "sigma_multiplier_axio": 1.3,
+      "markers": [
+        "z jednej strony", "z drugiej", "paradoks", "sprzeczność",
+        "jednocześnie", "versus", "kontra", "on one hand", "paradox"
+      ],
+      "description": "Paradoks - wzmocnienie F_cog i F_axio"
+    },
+    "emotional": {
+      "sigma_multiplier_aff": 1.5,
+      "markers": [
+        "czuję", "boli", "boję", "kocham", "tęsknię", "feel", "hurt", "afraid"
+      ],
+      "description": "Ładunek emocjonalny - dominacja F_aff"
+    }
+  },
+  "evolution_log": [
+    "Inicjalizacja v5.0."
+  ]
+}

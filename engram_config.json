@@ -1,0 +1,12 @@
+{
+  "version": "1.0",
+  "PHASE_GATE_PROFILE": {
+    "HARMONIA":  {"breadth": 0.7, "depth": 0.3},
+    "PARADOKS":  {"breadth": 0.4, "depth": 0.6},
+    "INKUBACJA": {"breadth": 0.2, "depth": 0.8},
+    "KATHARSIS": {"breadth": 0.0, "depth": 1.0}
+  },
+  "evolution_log": [
+    "Inicjalizacja profilu bramki pamięci v5.0."
+  ]
+}

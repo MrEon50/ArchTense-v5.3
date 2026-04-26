@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArchTense v5.3 - The Anchored Subject</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            --bg: #080a0c;
+            --panel-bg: rgba(21, 24, 31, 0.8);
+            --border: rgba(56, 189, 248, 0.15);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.4);
+            --user-bubble: rgba(30, 41, 59, 0.7);
+            --ai-bubble: rgba(15, 23, 42, 0.8);
+            --stop-color: #ef4444;
+            --glass: blur(12px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #111827, #080a0c);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #sidebar {
+            width: 320px;
+            background: var(--panel-bg);
+            backdrop-filter: var(--glass);
+            border-right: 1px solid var(--border);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            overflow-y: auto;
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .brand::before {
+            content: '';
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 15px var(--accent-glow);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .section-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            border-color: var(--accent);
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            align-items: center;
+        }
+
+        .bar-bg {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .phase-badge {
+            padding: 5px 12px;
+            border-radius: 30px;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid var(--accent);
+            font-size: 0.7rem;
+            color: var(--accent);
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.1);
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            color: #fff;
+            border-radius: 10px;
+            outline: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        select:hover {
+            border-color: var(--accent);
+        }
+
+        #main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: transparent;
+            position: relative;
+        }
+
+        #chat-window {
+            flex: 1;
+            padding: 50px 15% 100px 15%;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            max-width: 90%;
+            padding: 50px 30px 30px 30px;
+            border-radius: 24px;
+            line-height: 1.7;
+            font-size: 1.05rem;
+            position: relative;
+            backdrop-filter: var(--glass);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg-user {
+            align-self: flex-end;
+            background: var(--user-bubble);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .msg-ai {
+            align-self: flex-start;
+            background: var(--ai-bubble);
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .message span strong,
+        .message span b {
+            color: var(--accent);
+            font-weight: 700;
+            text-shadow: 0 0 8px var(--accent-glow);
+        }
+
+        .message span h1,
+        .message span h2,
+        .message span h3 {
+            color: var(--accent);
+            margin: 25px 0 15px 0;
+            font-weight: 600;
+        }
+
+        .message span p {
+            margin-bottom: 18px;
+        }
+
+        .msg-num {
+            position: absolute;
+            top: 15px;
+            left: 25px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--accent);
+            opacity: 0.5;
+            cursor: pointer;
+            transition: 0.3s;
+            background: rgba(56, 189, 248, 0.1);
+            padding: 3px 12px;
+            border-radius: 6px;
+            letter-spacing: 1px;
+        }
+
+        .msg-num:hover {
+            background: var(--accent);
+            color: #000;
+            opacity: 1;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .msg-footer {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        #input-container {
+            padding: 40px 15%;
+            background: linear-gradient(to top, var(--bg) 60%, transparent);
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            z-index: 5;
+        }
+
+        textarea {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: var(--glass);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 20px 25px;
+            border-radius: 18px;
+            outline: none;
+            height: 64px;
+            font-size: 1rem;
+            resize: none;
+            transition: 0.3s;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        #action-btn {
+            width: 120px;
+            height: 64px;
+            border-radius: 18px;
+            border: none;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        .btn-send {
+            background: var(--accent);
+            color: #000;
+            box-shadow: 0 5px 15px var(--accent-glow);
+        }
+
+        .btn-send:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px var(--accent-glow);
+        }
+
+        .btn-stop {
+            background: var(--stop-color) !important;
+            color: #fff !important;
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.2); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    </style>
+</head>
+
+<body>
+    <div id="sidebar">
+        <div class="brand">ArchTense</div>
+
+        <div class="stat-box">
+            <div class="section-title">Status Systemu</div>
+            <div class="stat-row">
+                <span class="phase-badge" id="val-phase">ACTIVE</span>
+                <span id="session-timer" style="color: var(--accent); font-weight: 700;">00:00</span>
+            </div>
+        </div>
+
+        <div>
+            <div class="section-title">Model Aktywny</div>
+            <select id="model-select" onchange="saveSelectedModel()"></select>
+        </div>
+
+        <div class="stat-box">
+            <div class="section-title">Parametry CLA</div>
+            <div class="stat-row"><span>Witalność (V)</span> <span id="val-v">0.00</span></div>
+            <div class="bar-bg">
+                <div class="bar-fill" id="bar-v" style="width: 0%"></div>
+            </div>
+            <div class="stat-row"><span>Zakotwiczenie (S)</span> <span id="val-s">0.00</span></div>
+            <div class="bar-bg">
+                <div class="bar-fill" id="bar-s" style="width: 0%; background: #10b981;"></div>
+            </div>
+        </div>
+
+        <div class="stat-box">
+            <div class="section-title">Dynamika ODE</div>
+            <div class="stat-row"><span>Afektywne</span> <span id="val-faff">0.00</span></div>
+            <div class="bar-bg">
+                <div class="bar-fill" id="bar-faff" style="width: 0%; background: #ef4444;"></div>
+            </div>
+            <div class="stat-row"><span>Poznawcze</span> <span id="val-fcog">0.00</span></div>
+            <div class="bar-bg">
+                <div class="bar-fill" id="bar-fcog" style="width: 0%; background: #3b82f6;"></div>
+            </div>
+            <div class="stat-row"><span>Aksjologiczne</span> <span id="val-faxio">0.00</span></div>
+            <div class="bar-bg" style="margin-bottom:0;">
+                <div class="bar-fill" id="bar-faxio" style="width: 0%; background: #8b5cf6;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="main">
+        <div id="chat-window"></div>
+        <div id="input-container">
+            <textarea id="msg-input" placeholder="Zadaj pytanie..."></textarea>
+            <button id="action-btn" class="btn-send">Wyślij</button>
+        </div>
+    </div>
+
+    <script>
+        let msgCount = 0;
+        let secCount = 0;
+        let isGenerating = false;
+        let abortController = null;
+        const chatWin = document.getElementById('chat-window');
+        const msgInp = document.getElementById('msg-input');
+        const actionBtn = document.getElementById('action-btn');
+        const modelSel = document.getElementById('model-select');
+        
+        modelSel.addEventListener('change', saveSelectedModel);
+
+        // Timer Logic
+        setInterval(() => {
+            secCount++;
+            const m = Math.floor(secCount / 60).toString().padStart(2, '0');
+            const s = (secCount % 60).toString().padStart(2, '0');
+            document.getElementById('session-timer').textContent = `${m}:${s}`;
+        }, 1000);
+
+        function forceReset() {
+            isGenerating = false;
+            actionBtn.textContent = "Wyślij";
+            actionBtn.className = "btn-send";
+            abortController = null;
+            msgInp.focus();
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function safeParse(txt) {
+            try {
+                if (window.marked) {
+                    marked.setOptions({ breaks: true, gfm: true });
+                    // Parsuj markdown ale escape niebezpieczny HTML
+                    return marked.parse(escapeHtml(txt));
+                }
+                return escapeHtml(txt).replace(/\n/g, '<br>');
+            } catch (e) { return escapeHtml(txt); }
+        }
+
+        async function fetchModels() {
+            try {
+                const r = await fetch('/api/models');
+                const d = await r.json();
+                const saved = localStorage.getItem('archtense_model');
+                modelSel.innerHTML = d.models.map(m => `<option value="${m}" ${m === saved || (!saved && m.includes('ArchTense')) ? 'selected' : ''}>${m}</option>`).join('');
+            } catch (e) { }
+        }
+        fetchModels();
+        function saveSelectedModel() { localStorage.setItem('archtense_model', modelSel.value); }
+
+        function updateUI(st) {
+            if (!st) return;
+            document.getElementById('val-v').textContent = st.V.toFixed(2);
+            document.getElementById('bar-v').style.width = (st.V * 100) + '%';
+            document.getElementById('val-s').textContent = st.S.toFixed(2);
+            document.getElementById('bar-s').style.width = (st.S * 100) + '%';
+            document.getElementById('val-faff').textContent = st.F_aff.toFixed(2);
+            document.getElementById('bar-faff').style.width = (st.F_aff * 100) + '%';
+            document.getElementById('val-fcog').textContent = st.F_cog.toFixed(2);
+            document.getElementById('bar-fcog').style.width = (st.F_cog * 100) + '%';
+            document.getElementById('val-faxio').textContent = st.F_axio.toFixed(2);
+            document.getElementById('bar-faxio').style.width = (st.F_axio * 100) + '%';
+        }
+
+        async function doAction() {
+            if (isGenerating) {
+                if (abortController) abortController.abort();
+                forceReset();
+                return;
+            }
+
+            const txt = msgInp.value.trim();
+            if (!txt) return;
+
+            isGenerating = true;
+            actionBtn.textContent = "STOP";
+            actionBtn.className = "btn-stop";
+
+            msgCount++;
+            chatWin.insertAdjacentHTML('beforeend', `<div class="message msg-user"><div class="msg-num" onclick="copyByNum(this)">#${msgCount}</div><span>${escapeHtml(txt)}</span></div>`);
+            msgInp.value = '';
+            chatWin.scrollTop = chatWin.scrollHeight;
+
+            msgCount++;
+            const aiId = `ai-${msgCount}`;
+            const metaId = `meta-${msgCount}`;
+            chatWin.insertAdjacentHTML('beforeend', `<div class="message msg-ai"><div class="msg-num" onclick="copyByNum(this)">#${msgCount}</div><span id="${aiId}">...</span><div class="msg-footer" id="${metaId}">Analiza...</div></div>`);
+            const span = document.getElementById(aiId);
+            const metaNode = document.getElementById(metaId);
+
+            let tokens = 0;
+            let fullText = "";
+            const start = performance.now();
+            abortController = new AbortController();
+
+            try {
+                const res = await fetch('/api/chat_stream', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: txt, model: modelSel.value }),
+                    signal: abortController.signal
+                });
+
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder('utf-8');
+
+                let isDone = false;
+                while (!isDone) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    const lines = decoder.decode(value).split('\n');
+
+                    for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                            const data = JSON.parse(line.substring(6).trim());
+                            if (data.type === 'done') { 
+                                reader.cancel(); 
+                                isDone = true; 
+                                break; 
+                            }
+                            if (data.type === 'state') updateUI(data.state);
+                            if (data.type === 'chunk') {
+                                fullText += data.content;
+                                span.innerText = fullText;
+                                tokens++;
+                                const dur = (performance.now() - start) / 1000;
+                                metaNode.innerHTML = `${tokens} tok | ${dur.toFixed(1)}s | <b>${(tokens / dur).toFixed(1)} t/s</b>`;
+                                chatWin.scrollTop = chatWin.scrollHeight;
+                            }
+                        }
+                    }
+                }
+            } catch (e) {
+                if (e.name === 'AbortError') fullText += "\n\n**[ZATRZYMANO]**";
+            } finally {
+                span.innerHTML = safeParse(fullText);
+                forceReset();
+            }
+        }
+
+        actionBtn.onclick = doAction;
+
+        window.copyByNum = (el) => {
+            const t = el.closest('.message').querySelector('span').innerText;
+            navigator.clipboard.writeText(t).then(() => {
+                const old = el.innerText; el.innerText = 'OK!';
+                setTimeout(() => el.innerText = old, 1500);
+            });
+        };
+
+        msgInp.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (!isGenerating) doAction(); } };
+        chatWin.innerHTML = '<div class="message msg-ai"><div class="msg-num" onclick="copyByNum(this)">#0</div><span>Rdzeń ArchTense v5.3 "The Anchored Subject" aktywny.</span></div>';
+    </script>
+</body>
+
+</html>

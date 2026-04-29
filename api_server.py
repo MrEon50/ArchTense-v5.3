@@ -139,6 +139,22 @@ class ArchTenseServer(BaseHTTPRequestHandler):
             models = get_ollama_models()
             self.wfile.write(json.dumps({"models": models}).encode('utf-8'))
             
+        elif self.path == "/api/hardware":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            
+            cpu_usage = 0
+            ram_usage = 0
+            try:
+                import psutil
+                cpu_usage = psutil.cpu_percent(interval=None)
+                ram_usage = psutil.virtual_memory().percent
+            except ImportError:
+                pass
+                
+            self.wfile.write(json.dumps({"cpu": cpu_usage, "ram": ram_usage}).encode('utf-8'))
+            
         elif self.path == "/v1/models":
             self.send_response(200)
             self.send_header("Content-Type", "application/json")

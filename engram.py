@@ -220,17 +220,19 @@ class EngramMemory:
         self.stm.append(entry)
         # Propaguj wzorce n-gramowe do LTM
         tokens = self._tokenize(text)
-        self._update_ltm(tokens)
+        self._update_ltm(tokens, vec)
 
-    def _update_ltm(self, tokens: List[str]) -> None:
+    def _update_ltm(self, tokens: List[str], text_vec: np.ndarray) -> None:
         """
-        Aktualizacja LTM: running average embeddingów n-gramów.
-        Wzorzec częstszy → bardziej ugruntowany wektor (większy count).
+        Aktualizacja LTM: running average embeddingów całego kontekstu (zdania).
+        Wzorzec częstszy → bardziej ugruntowany wektor kontekstowy.
+        Zamiast generować embedding dla każdego n-gramu z Ollama (co zawiesza serwer),
+        n-gram dziedziczy wektor swojego pełnego kontekstu.
         """
         for ng in self._build_ngrams(tokens):
             key     = self._hash_ngram(ng)
             ng_text = " ".join(ng)
-            ng_vec  = self.embed(ng_text)
+            ng_vec  = text_vec  # Zoptymalizowane: używamy wektora całego tekstu jako kontekstu n-gramu
 
             if key in self._ltm_store:
                 old_vec = np.asarray(self._ltm_store[key])

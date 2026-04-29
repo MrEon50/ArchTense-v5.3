@@ -372,6 +372,18 @@
                 <div class="bar-fill" id="bar-faxio" style="width: 0%; background: #8b5cf6;"></div>
             </div>
         </div>
+
+        <div class="stat-box">
+            <div class="section-title">Zasoby Sprzętowe</div>
+            <div class="stat-row"><span>CPU Load</span> <span id="val-cpu">--%</span></div>
+            <div class="bar-bg">
+                <div class="bar-fill" id="bar-cpu" style="width: 0%; background: #f59e0b;"></div>
+            </div>
+            <div class="stat-row"><span>RAM Load</span> <span id="val-ram">--%</span></div>
+            <div class="bar-bg" style="margin-bottom:0;">
+                <div class="bar-fill" id="bar-ram" style="width: 0%; background: #14b8a6;"></div>
+            </div>
+        </div>
     </div>
 
     <div id="main">
@@ -450,7 +462,23 @@
             document.getElementById('bar-fcog').style.width = (st.F_cog * 100) + '%';
             document.getElementById('val-faxio').textContent = st.F_axio.toFixed(2);
             document.getElementById('bar-faxio').style.width = (st.F_axio * 100) + '%';
+            
+            const phaseBadge = document.getElementById('val-phase');
+            phaseBadge.textContent = st.phase || "ACTIVE";
         }
+
+        async function fetchHardwareStats() {
+            try {
+                const r = await fetch('/api/hardware');
+                const d = await r.json();
+                document.getElementById('val-cpu').textContent = d.cpu + '%';
+                document.getElementById('bar-cpu').style.width = d.cpu + '%';
+                document.getElementById('val-ram').textContent = d.ram + '%';
+                document.getElementById('bar-ram').style.width = d.ram + '%';
+            } catch (e) { }
+        }
+        setInterval(fetchHardwareStats, 2000);
+        fetchHardwareStats();
 
         async function doAction() {
             if (isGenerating) {
